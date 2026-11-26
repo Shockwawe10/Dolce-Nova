@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#1b1e21">
+  <title>QA run monitor</title>
+  <link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/big-shoulders-stencil-display-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="title">
+      <h1>QA run monitor</h1>
+      <label class="picker">
+        <span class="sr">Run</span>
+        <select id="run-picker" aria-label="Run"></select>
+      </label>
+    </div>
+    <div class="runmeta" id="runmeta" aria-live="polite"></div>
+    <div class="conn" id="conn" role="status"><span class="dot"></span><span class="txt">Connecting</span></div>
+  </header>
+
+  <main id="main">
+    <section class="line-wrap" aria-label="Pipeline">
+      <div class="line" id="rail"></div>
+    </section>
+
+    <section id="gate-panel" class="gate-panel" hidden></section>
+
+    <div class="cols">
+      <section class="panel activity" aria-labelledby="act-h">
+        <div class="panel-head">
+          <h2 id="act-h">Activity</h2>
+          <div class="filters" id="filters" role="group" aria-label="Show activity from"></div>
+        </div>
+        <ol class="feed" id="feed"></ol>
+        <p class="empty" id="feed-empty" hidden>No activity recorded for this run yet. Agent actions appear here as they happen.</p>
+      </section>
+
+      <section class="panel results" aria-labelledby="res-h">
+        <div class="panel-head"><h2 id="res-h">Results</h2></div>
+        <div id="results"></div>
+      </section>
+    </div>
+
+    <section class="panel log" aria-labelledby="log-h">
+      <details id="log-details">
+        <summary><h2 id="log-h">Orchestrator log</h2><span class="count" id="log-count"></span></summary>
+        <ol class="loglist" id="loglist"></ol>
+      </details>
+    </section>
+  </main>
+
+  <div class="empty-state" id="no-runs" hidden>
+    <div class="empty-board" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <h2>No runs yet</h2>
+    <p>Start one in Claude Code with <code>/qa-run bench</code>. This page picks it up as soon as it begins.</p>
+  </div>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

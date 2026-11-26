@@ -1,0 +1,555 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-26T14:07:51.185Z",
+  "title": "Design System: QA run monitor",
+  "extensions": {
+    "colorMeta": {
+      "steel": {
+        "role": "neutral",
+        "displayName": "Graphite Steel",
+        "canonical": "#1b1e21",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#222426",
+          "#3d4043",
+          "#5b5e61",
+          "#7a7e81",
+          "#9c9fa2",
+          "#c2c4c7",
+          "#edeff1"
+        ]
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Steel Panel",
+        "canonical": "#24282c",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#222427",
+          "#3d4043",
+          "#5a5e62",
+          "#797e82",
+          "#9b9fa3",
+          "#c1c4c8",
+          "#eceff1"
+        ]
+      },
+      "panel-raised": {
+        "role": "neutral",
+        "displayName": "Raised Panel",
+        "canonical": "#2c3136",
+        "tonalRamp": [
+          "#090b0d",
+          "#212427",
+          "#3c4044",
+          "#595e63",
+          "#787e84",
+          "#9a9fa4",
+          "#c0c5c9",
+          "#eceff2"
+        ]
+      },
+      "seam": {
+        "role": "neutral",
+        "displayName": "Seam",
+        "canonical": "#3b4147",
+        "tonalRamp": [
+          "#090b0e",
+          "#212428",
+          "#3c4045",
+          "#595e64",
+          "#787e84",
+          "#999fa5",
+          "#c0c5c9",
+          "#ebeff3"
+        ]
+      },
+      "seam-strong": {
+        "role": "neutral",
+        "displayName": "Strong Seam",
+        "canonical": "#4b525a",
+        "tonalRamp": [
+          "#090b0e",
+          "#212429",
+          "#3b4046",
+          "#585e66",
+          "#777e86",
+          "#999fa6",
+          "#bfc5cb",
+          "#ebeff4"
+        ]
+      },
+      "face": {
+        "role": "primary",
+        "displayName": "Warm-White Face Plate",
+        "canonical": "#eceae3",
+        "tonalRamp": [
+          "#0c0b09",
+          "#252421",
+          "#41403b",
+          "#5f5e58",
+          "#7f7d77",
+          "#a09e99",
+          "#c5c4c0",
+          "#efeeeb"
+        ]
+      },
+      "face-muted": {
+        "role": "neutral",
+        "displayName": "Muted Face",
+        "canonical": "#b0b5ba",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#222427",
+          "#3d4043",
+          "#5a5e62",
+          "#797e82",
+          "#9b9fa3",
+          "#c1c4c8",
+          "#eceff1"
+        ]
+      },
+      "face-faint": {
+        "role": "neutral",
+        "displayName": "Faint Face",
+        "canonical": "#8d949a",
+        "tonalRamp": [
+          "#090b0d",
+          "#212427",
+          "#3c4044",
+          "#595e63",
+          "#787e84",
+          "#999fa4",
+          "#c0c5c9",
+          "#ebeff2"
+        ]
+      },
+      "lamp-off": {
+        "role": "tertiary",
+        "displayName": "Lamp Off",
+        "canonical": "#3a4046",
+        "tonalRamp": [
+          "#090b0e",
+          "#212428",
+          "#3c4045",
+          "#595e64",
+          "#787e84",
+          "#999fa5",
+          "#c0c5c9",
+          "#ebeff3"
+        ]
+      },
+      "lamp-done": {
+        "role": "tertiary",
+        "displayName": "Lamp Done",
+        "canonical": "#3fbf6c",
+        "tonalRamp": [
+          "#001300",
+          "#003004",
+          "#005117",
+          "#00742d",
+          "#09964a",
+          "#57b573",
+          "#8fd8a1",
+          "#c8ffd4"
+        ]
+      },
+      "lamp-done-dim": {
+        "role": "tertiary",
+        "displayName": "Lamp Done Dimmed",
+        "canonical": "#2f7a4a",
+        "tonalRamp": [
+          "#001102",
+          "#002d13",
+          "#144c2a",
+          "#2a6d42",
+          "#498e60",
+          "#74ae85",
+          "#a2d2af",
+          "#d5f9de"
+        ]
+      },
+      "lamp-work": {
+        "role": "tertiary",
+        "displayName": "Lamp Work Amber",
+        "canonical": "#f2b134",
+        "tonalRamp": [
+          "#1b0400",
+          "#3c1b00",
+          "#603500",
+          "#865000",
+          "#aa7000",
+          "#c79439",
+          "#e7bd78",
+          "#ffe9b6"
+        ]
+      },
+      "lamp-next": {
+        "role": "tertiary",
+        "displayName": "Lamp Next Blue",
+        "canonical": "#5c97ec",
+        "tonalRamp": [
+          "#000827",
+          "#02224e",
+          "#143e78",
+          "#295ca4",
+          "#477dcb",
+          "#70a0e5",
+          "#9ec6ff",
+          "#d2f1ff"
+        ]
+      },
+      "lamp-fail": {
+        "role": "tertiary",
+        "displayName": "Lamp Fail Red",
+        "canonical": "#ec5444",
+        "tonalRamp": [
+          "#270000",
+          "#4f0000",
+          "#7b0704",
+          "#aa2118",
+          "#d34537",
+          "#ef7464",
+          "#ffa495",
+          "#ffd7ca"
+        ]
+      },
+      "fail-text": {
+        "role": "tertiary",
+        "displayName": "Fail Text Salmon",
+        "canonical": "#ff9c90",
+        "tonalRamp": [
+          "#1e0001",
+          "#42110e",
+          "#682923",
+          "#91423a",
+          "#b76057",
+          "#d4877d",
+          "#f3b1a8",
+          "#ffe0d9"
+        ]
+      },
+      "cord": {
+        "role": "secondary",
+        "displayName": "Cord Yellow",
+        "canonical": "#f2c230",
+        "tonalRamp": [
+          "#180600",
+          "#371e00",
+          "#593900",
+          "#7e5600",
+          "#a17600",
+          "#be992d",
+          "#dfc172",
+          "#ffedb3"
+        ]
+      },
+      "cord-ink": {
+        "role": "secondary",
+        "displayName": "Cord Ink",
+        "canonical": "#17191b",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#232425",
+          "#3e4042",
+          "#5c5e60",
+          "#7b7d80",
+          "#9c9fa1",
+          "#c2c4c6",
+          "#edeff0"
+        ]
+      },
+      "agent-requirements": {
+        "role": "identity",
+        "displayName": "Requirements Blue",
+        "canonical": "#6c9cf0",
+        "tonalRamp": [
+          "#000826",
+          "#09214c",
+          "#1e3d76",
+          "#335ba2",
+          "#507cc9",
+          "#779fe2",
+          "#a4c5fe",
+          "#d6f0ff"
+        ]
+      },
+      "agent-designer": {
+        "role": "identity",
+        "displayName": "Designer Green",
+        "canonical": "#46c08a",
+        "tonalRamp": [
+          "#001203",
+          "#003015",
+          "#004f2d",
+          "#007246",
+          "#119463",
+          "#59b388",
+          "#90d6b1",
+          "#c8fde0"
+        ]
+      },
+      "agent-runner": {
+        "role": "identity",
+        "displayName": "Runner Orange",
+        "canonical": "#f09a45",
+        "tonalRamp": [
+          "#1e0200",
+          "#411500",
+          "#672e00",
+          "#8f4800",
+          "#b56802",
+          "#d18d4e",
+          "#f0b785",
+          "#ffe5bf"
+        ]
+      },
+      "agent-analyst": {
+        "role": "identity",
+        "displayName": "Analyst Violet",
+        "canonical": "#ad84ea",
+        "tonalRamp": [
+          "#110124",
+          "#2d1449",
+          "#4b2d72",
+          "#6c479d",
+          "#8c66c4",
+          "#ab8cde",
+          "#cfb6fa",
+          "#f7e4ff"
+        ]
+      },
+      "agent-orchestrator": {
+        "role": "identity",
+        "displayName": "Orchestrator Slate",
+        "canonical": "#9aa7c0",
+        "tonalRamp": [
+          "#070b13",
+          "#1e2430",
+          "#374050",
+          "#535e72",
+          "#727e94",
+          "#949fb3",
+          "#bcc4d5",
+          "#e8effc"
+        ]
+      },
+      "agent-human": {
+        "role": "identity",
+        "displayName": "Human Gold",
+        "canonical": "#e2b33c",
+        "tonalRamp": [
+          "#170700",
+          "#371e00",
+          "#593900",
+          "#7d5600",
+          "#a07600",
+          "#be9941",
+          "#dfc07d",
+          "#ffecba"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Station Numeral",
+        "purpose": "Station numbers only, coloured by the station lamp; 48px under 900px."
+      },
+      "display-count": {
+        "displayName": "Result Count",
+        "purpose": "Passed, failed and total counts in the results panel."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Gate panel heading (empty state heading at 24px)."
+      },
+      "title": {
+        "displayName": "Station Name",
+        "purpose": "Station names on tiles."
+      },
+      "panel-label": {
+        "displayName": "Panel Label",
+        "purpose": "Uppercase panel headings; results sub-heads at 14px in Muted Face."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Verdict and gate prose, tabular numerals."
+      },
+      "body-small": {
+        "displayName": "Body Small",
+        "purpose": "Roles, state lines, metrics, feed rows, findings."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Run status pill and finding severity, uppercase."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Tools, paths, ids, timestamps, run select, resume command."
+      }
+    },
+    "shadows": [
+      {
+        "name": "working-lift",
+        "value": "0 14px 28px -10px #000c",
+        "purpose": "Only the working station, with translateY(-6px); its state signal. Removed under 900px."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "Tile lift (0.5s), meter widths (0.6s), cord rope drop (0.9s), disclosure chevrons (0.3s)."
+      },
+      {
+        "name": "breathe",
+        "value": "2.4s ease-in-out infinite, opacity to .55",
+        "purpose": "The working lamp only."
+      },
+      {
+        "name": "blink",
+        "value": "1.2s steps(2) infinite, opacity to .35",
+        "purpose": "Lost connection dot."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "animation: none; transition: none",
+        "purpose": "All CSS motion stops under prefers-reduced-motion: reduce."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "stack",
+        "value": "900px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Plate Button",
+      "kind": "button",
+      "refersTo": "button-plate",
+      "description": "The only filled warm-white thing: something you can press.",
+      "html": "<button class=\"ds-btn-plate\" type=\"button\">Copy command</button>",
+      "css": ".ds-btn-plate{border:1px solid #eceae3;background:#eceae3;color:#1b1e21;padding:8px 16px;cursor:pointer;font:700 14px/1.5 Archivo,ui-sans-serif,system-ui,sans-serif;border-radius:0;transition:background .2s ease}.ds-btn-plate:hover{background:#fff}.ds-btn-plate:active{transform:translateY(1px)}.ds-btn-plate:focus-visible{outline:2px solid #f2c230;outline-offset:2px}"
+    },
+    {
+      "name": "Agent Filter Chip",
+      "kind": "chip",
+      "refersTo": "chip-filter",
+      "description": "Activity feed filter; the off state strikes the name and hollows the identity square.",
+      "html": "<div style=\"display:flex;gap:6px;background:#24282c;padding:12px\"><button class=\"ds-chip\" aria-pressed=\"true\" style=\"--c:#6c9cf0\"><i></i>Requirements Analyst</button><button class=\"ds-chip\" aria-pressed=\"false\" style=\"--c:#f09a45\"><i></i>Test Runner</button></div>",
+      "css": ".ds-chip{border:1px solid #8d949a;background:transparent;padding:3px 10px 3px 8px;font:12.5px/1.5 Archivo,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:7px;color:#eceae3;border-radius:0;transition:border-color .2s,color .2s}.ds-chip:hover{border-color:#eceae3}.ds-chip:focus-visible{outline:2px solid #f2c230;outline-offset:2px}.ds-chip i{width:8px;height:8px;background:var(--c)}.ds-chip[aria-pressed=\"false\"]{color:#8d949a;border-color:#3b4147;text-decoration:line-through;text-decoration-color:#8d949a}.ds-chip[aria-pressed=\"false\"] i{background:transparent;outline:1.5px solid var(--c);outline-offset:-1.5px}"
+    },
+    {
+      "name": "Run Select",
+      "kind": "input",
+      "refersTo": "select-run",
+      "description": "Mono run picker in the top bar with a drawn chevron.",
+      "html": "<select class=\"ds-select\"><option>2026-11-26T10-14-bench</option></select>",
+      "css": ".ds-select{font:13px/1.5 \"JetBrains Mono\",ui-monospace,monospace;color:#eceae3;background:#24282c;border:1px solid #4b525a;padding:6px 30px 6px 10px;cursor:pointer;appearance:none;border-radius:0;background-image:linear-gradient(45deg,transparent 50%,#b0b5ba 50%),linear-gradient(135deg,#b0b5ba 50%,transparent 50%);background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%;background-size:5px 5px;background-repeat:no-repeat}.ds-select:hover{border-color:#8d949a}.ds-select:focus-visible{outline:2px solid #f2c230;outline-offset:2px}"
+    },
+    {
+      "name": "Status Pill",
+      "kind": "nav",
+      "refersTo": "",
+      "description": "Top bar run status: a lamp square, or a hazard stripe when the gate is blocked.",
+      "html": "<div style=\"display:flex;gap:20px;background:#1b1e21;padding:12px\"><span class=\"ds-pill ds-run\">In progress</span><span class=\"ds-pill ds-gate\">Stopped at the gate</span></div>",
+      "css": ".ds-pill{display:inline-flex;align-items:center;gap:7px;font:700 13px/1.2 \"Archivo Narrow\",Archivo,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#eceae3}.ds-pill::before{content:\"\";width:10px;height:10px;background:#3a4046}.ds-run::before{background:#f2b134}.ds-gate{color:#f2c230}.ds-gate::before{width:22px;background:repeating-linear-gradient(-45deg,#f2c230 0 4px,#17191b 4px 8px)}"
+    },
+    {
+      "name": "Station Tile",
+      "kind": "card",
+      "refersTo": "station-tile",
+      "description": "One pipeline stage: lamp strip, stencil numeral, state by form and colour. Only the working tile lifts.",
+      "html": "<div style=\"display:flex;gap:12px;background:#1b1e21;padding:20px 12px 12px\"><article class=\"ds-tile\" data-s=\"done\"><div class=\"ds-lamp\"></div><div class=\"ds-head\"><span class=\"ds-num\">1</span><h3>Requirements</h3></div><div class=\"ds-state\">Done</div></article><article class=\"ds-tile\" data-s=\"work\"><div class=\"ds-lamp\"></div><div class=\"ds-head\"><span class=\"ds-num\">2</span><h3>Test design</h3></div><div class=\"ds-state\">Running</div></article><article class=\"ds-tile\" data-s=\"next\"><div class=\"ds-lamp\"></div><div class=\"ds-head\"><span class=\"ds-num\">3</span><h3>Test run</h3></div><div class=\"ds-state\">Next</div></article></div>",
+      "css": ".ds-tile{flex:1;background:#24282c;border:1px solid #3b4147;padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px;color:#eceae3;font:15px/1.5 Archivo,sans-serif;transition:transform .5s cubic-bezier(.16,1,.3,1),box-shadow .5s cubic-bezier(.16,1,.3,1)}.ds-lamp{height:12px;background:#3a4046;border-radius:2px;border:1px solid #0006}.ds-head{display:flex;align-items:end;gap:14px}.ds-head h3{margin:0;font-size:16px;font-weight:700}.ds-num{font:800 64px/.82 \"Big Shoulders Stencil Display\",\"Archivo Narrow\",sans-serif;color:#3a4046}.ds-state{font-size:14px;font-weight:600}.ds-tile[data-s=done] .ds-lamp{background:#2f7a4a}.ds-tile[data-s=done] .ds-num{color:#2f7a4a}.ds-tile[data-s=done] .ds-state{color:#3fbf6c}.ds-tile[data-s=work]{background:#2c3136;border-color:#4b525a;transform:translateY(-6px);box-shadow:0 14px 28px -10px #000c}.ds-tile[data-s=work] .ds-lamp{background:#f2b134;animation:ds-breathe 2.4s ease-in-out infinite}.ds-tile[data-s=work] .ds-num,.ds-tile[data-s=work] .ds-state{color:#f2b134}.ds-tile[data-s=next]{border-style:dashed;border-color:#5c97ec}.ds-tile[data-s=next] .ds-lamp{background:repeating-linear-gradient(90deg,#5c97ec 0 10px,transparent 10px 16px)}.ds-tile[data-s=next] .ds-num,.ds-tile[data-s=next] .ds-state{color:#5c97ec}@keyframes ds-breathe{50%{opacity:.55}}@media (prefers-reduced-motion:reduce){.ds-tile,.ds-lamp{animation:none;transition:none}}"
+    },
+    {
+      "name": "Stop Cord",
+      "kind": "custom",
+      "refersTo": "cord-pulled",
+      "description": "The human gate column; pulled, it floods cord yellow and the rope drops.",
+      "html": "<div style=\"display:flex;gap:12px;background:#1b1e21;padding:12px\"><div class=\"ds-cord\"><div class=\"ds-rope\"><div class=\"ds-knob\"></div></div><div class=\"ds-gl\"><b>Human gate</b>after requirements</div></div><div class=\"ds-cord ds-down\"><div class=\"ds-rope\"><div class=\"ds-knob\"></div></div><div class=\"ds-gl\"><b>Gate closed</b>your answers needed</div></div></div>",
+      "css": ".ds-cord{position:relative;width:148px;min-height:268px;background:#1b1e21;border:1px dashed #4b525a;display:flex;flex-direction:column;align-items:center;padding:0 10px 16px;text-align:center;font:13px/1.3 Archivo,sans-serif;color:#b0b5ba}.ds-cord::after{content:\"\";position:absolute;top:0;left:14px;right:14px;height:6px;background:#4b525a}.ds-rope{width:2px;height:40px;background:#8d949a;position:relative;transition:height .9s cubic-bezier(.16,1,.3,1)}.ds-knob{position:absolute;left:50%;bottom:-32px;width:18px;height:34px;margin-left:-9px;border-radius:9px;border:1px solid #0008;background:repeating-linear-gradient(-45deg,#f2c230 0 6px,#17191b 6px 12px)}.ds-gl{margin-top:auto}.ds-gl b{display:block;color:#eceae3;font:700 15px/1.3 \"Archivo Narrow\",sans-serif;text-transform:uppercase;letter-spacing:.05em}.ds-down{background:#f2c230;border:1px solid #f2c230}.ds-down::after{background:#17191b}.ds-down .ds-rope{height:150px;background:#17191b}.ds-down .ds-knob{border-color:#17191b;background:repeating-linear-gradient(-45deg,#17191b 0 6px,#fff3 6px 12px),#17191b}.ds-down .ds-gl,.ds-down .ds-gl b{color:#17191b}"
+    },
+    {
+      "name": "Gate Panel",
+      "kind": "card",
+      "refersTo": "gate-panel",
+      "description": "Full-width question panel under a hazard band, with the copyable resume command.",
+      "html": "<section class=\"ds-gate\"><div class=\"ds-hz\"></div><h2>Test design is waiting for your answers</h2><p>Answer in Claude Code, then resume.</p><div class=\"ds-resume\"><code>/qa-run --resume 2026-11-26T10-14</code><button class=\"ds-gbtn\" type=\"button\">Copy command</button></div></section>",
+      "css": ".ds-gate{background:#24282c;border:1px solid #f2c230;padding:0 22px 20px;color:#eceae3;font:15px/1.5 Archivo,sans-serif}.ds-hz{height:10px;margin:0 -22px 16px;background:repeating-linear-gradient(-45deg,#f2c230 0 12px,#17191b 12px 24px)}.ds-gate h2{margin:0;font-size:20px;font-weight:700;line-height:1.2}.ds-gate p{margin:6px 0 0;color:#b0b5ba}.ds-resume{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}.ds-resume code{flex:1;background:#1b1e21;border:1px solid #4b525a;padding:9px 12px;font:12.5px \"JetBrains Mono\",monospace;white-space:nowrap;overflow-x:auto}.ds-gbtn{border:1px solid #eceae3;background:#eceae3;color:#1b1e21;padding:8px 16px;font:700 14px Archivo,sans-serif;cursor:pointer;transition:background .2s}.ds-gbtn:hover{background:#fff}.ds-gbtn:focus-visible{outline:2px solid #f2c230;outline-offset:2px}"
+    },
+    {
+      "name": "Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Flush steel panel with an uppercase Narrow heading closed by a seam.",
+      "html": "<section class=\"ds-panel\"><div class=\"ds-ph\"><h2>Activity</h2></div><p>Agent actions appear here as they happen.</p></section>",
+      "css": ".ds-panel{background:#24282c;border:1px solid #3b4147;padding:16px 18px 18px;color:#b0b5ba;font:14px/1.5 Archivo,sans-serif}.ds-ph{margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid #3b4147}.ds-ph h2{margin:0;color:#eceae3;font:700 17px/1.2 \"Archivo Narrow\",sans-serif;text-transform:uppercase;letter-spacing:.06em}.ds-panel p{margin:0}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Andon Board",
+    "overview": "The run monitor is a factory-floor andon board for a four-agent QA pipeline. The page is a powder-coated steel enclosure: a near-black graphite ground, flat steel panels joined by hairline seams, and a row of stations, each with a lamp strip across its top and a big stencil numeral. The human gate is the stop cord hung between station 1 and station 2; pulling it drops a striped knob and floods the column in cord yellow, and a hazard-banded panel with the questions and a copyable resume command takes over the space below.\n\nDensity is operational, not editorial: everything is sized to be read at a glance from beside a Claude Code window, with tabular numerals, compact 12-13px secondary text, and no decoration that does not report a fact. Colour is a signal system. Lamp hues mean state and nothing else; agent identity is a separate, quieter set that only ever appears as small squares; the one action colour is the warm-white plate on pressable things.\n\nThe world is dark only (`color-scheme: dark`); there is no light theme and none should be added by default.",
+    "keyCharacteristics": [
+      "Graphite steel enclosure, flat panels, 1px seams, square corners.",
+      "One lamp strip per station; lamp colour is the station's state.",
+      "Only the working station lifts off the board; everything else sits flush.",
+      "Stencil numerals for station numbers and result counts; Archivo for UI; Archivo Narrow uppercase for panel labels; JetBrains Mono for tools, paths and ids.",
+      "Hazard stripes only where the world earns them: the cord, the gate band, the stopped lamp, the next lamp's dashes.",
+      "State is always shown by form as well as colour."
+    ],
+    "rules": [
+      {
+        "name": "The Lamp Hue Rule",
+        "body": "Green, amber, blue and red mean done, working, next and failed. They are never used for decoration, branding or agent identity.",
+        "section": "colors"
+      },
+      {
+        "name": "The Identity Square Rule",
+        "body": "Agent colours appear only as small squares beside a name. They never fill a surface, tint text or colour a border.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Plate Rule",
+        "body": "The warm-white filled plate marks something you can press. Nothing that is not pressable is drawn as a filled face plate.",
+        "section": "colors"
+      },
+      {
+        "name": "The Bright Line Rule",
+        "body": "The working lamp is the brightest lamp on the board; done lamps are dimmed (lamp-done-dim) so attention goes to where the run is now.",
+        "section": "colors"
+      },
+      {
+        "name": "The Stencil Is For Numbers Rule",
+        "body": "The stencil face sets station numerals and counts only, never words or headings.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Lift Rule",
+        "body": "Panels sit flush. Only the working station rises, and the lift means \"this is where the run is now\". Do not raise panels for hierarchy or hover.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep lamp green, amber, blue and red for done, working, next and failed only.",
+      "Do show every state by form as well as colour (dashed, hatched, hollow, struck, patterned).",
+      "Do lift only the working station (translateY(-6px) and the neutral 0 14px 28px -10px #000c shadow); keep every other surface flush.",
+      "Do dim done lamps to lamp-done-dim so the working lamp stays the brightest.",
+      "Do keep corners square; round only the lamp (2px), the cord knob (9px) and the connection dot.",
+      "Do use Fail Text Salmon, not Lamp Fail Red, for failure prose at small sizes.",
+      "Do use JetBrains Mono for tool names, paths, ids, timestamps and commands.",
+      "Do stop all CSS animation and transition under `prefers-reduced-motion: reduce`."
+    ],
+    "donts": [
+      "Don't use agent identity colours for anything larger than a small square.",
+      "Don't draw non-pressable things as a filled warm-white plate.",
+      "Don't use hazard stripes outside the cord, the gate, the stopped lamp and the next lamp.",
+      "Don't set words in the stencil face.",
+      "Don't raise panels with shadows for hierarchy or hover.",
+      "Don't add a light theme; the board is dark only."
+    ]
+  }
+}

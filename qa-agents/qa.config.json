@@ -1,0 +1,11 @@
+{
+  "$comment": "defaultTarget \"auto\": the first /qa-run inspects the folder this kit sits in (see README). Afterwards the detected target is saved here as \"app\".",
+  "defaultTarget": "auto",
+  "maxRetriesPerStage": 2,
+  "flakeRepeatEach": 3,
+  "riskThresholds": {
+    "high": 15,
+    "medium": 8
+  },
+  "targets": {}
+}
