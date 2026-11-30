@@ -253,8 +253,11 @@ Tactile and plain: a painted plate.
 - **Focus:** the global 2px Cord Yellow outline, 2px offset.
 
 ### Chips
-- **Style:** the activity feed's agent filters. Transparent, 1px Faint Face border, 12.5px Face text, an 8px identity square before the name.
-- **State:** on by default (`aria-pressed="true"`); off turns the text and border faint, strikes the name through and hollows the square to an outline. Hover brightens the border to Face.
+- **Style:** the agent pickers in the Run story and Activity headings: an "All agents" chip, then one per agent. Transparent, 1px Faint Face border, 12.5px Face text, an 8px identity square before the name.
+- **State:** single-select. The picked chip (`aria-pressed="true"`) is a Warm-White Face plate with Graphite Steel text; picking it again, or "All agents", shows every agent. Picking an agent (from a chip or by clicking its station tile, which then gets a Face border) filters the feed and the Run story to that agent and opens its agent card. The choice is kept in the URL as `?agent=`. Hover brightens the border to Face.
+
+### Run story
+A full-width panel under the rail listing every launch of every stage in time order. Each entry shows the time and duration, the agent, "attempt n of 3", a mode tag (dashed when the attempt is a re-run), a **Why** line built from the attempt's mode, the findings it was asked to fix (inset rows with **Asked to** and a green **Changed**), the orchestrator's **Result** line, and tool-call facts in mono. Loop-back rounds sit between stages as Panel-2 rows with a dashed left rule and a return arrow, and say which findings went to which agent and why. The gate and the retry-cap stop appear as their own rows.
 
 ### Cards / Containers
 - **Station tile:** Steel Panel, 1px seam, 14px 16px 16px padding, a 12px lamp strip on top, then the numeral and name, state line with an inline SVG status icon, attempt marks, optional mode, current activity well, errors, metrics. States per `data-status`: waiting (lamp at 60%), next (dashed blue), working (raised and lifted, amber lamp breathing on a 2.4s cycle), done (dimmed green), invalid (red), stopped (hatched red lamp, red attempt marks, red-tinted border).

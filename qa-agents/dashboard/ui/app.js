@@ -27,7 +27,10 @@ let runId = new URLSearchParams(location.search).get('run');
 let snap = null;
 let events = [];
 let es = null;
-const hidden = new Set();
+// the one agent the page is showing; null shows every agent
+let focus = new URLSearchParams(location.search).get('agent');
+if (focus && !AGENTS[focus]) focus = null;
+const FEED_AGENTS = ['orchestrator', 'requirements-analyst', 'test-designer', 'test-runner', 'test-analyst', 'human'];
 
 // ---------------------------------------------------------------- runs
 async function loadRuns() {
@@ -37,7 +40,7 @@ async function loadRuns() {
   $('#main').hidden = false; $('#no-runs').hidden = true;
   if (!runId || !runs.some((r) => r.id === runId)) runId = (runs.find((r) => r.current && r.status === 'in_progress') || runs[0]).id;
   pick.innerHTML = runs.map((r) => `<option value="${esc(r.id)}" ${r.id === runId ? 'selected' : ''}>${esc(r.id)}${r.status === 'in_progress' ? ' (running)' : ''}</option>`).join('');
-  pick.onchange = () => { runId = pick.value; history.replaceState(null, '', `?run=${encodeURIComponent(runId)}`); connect(); };
+  pick.onchange = () => { runId = pick.value; syncUrl(); connect(); };
   connect();
 }
 
@@ -51,6 +54,27 @@ async function connect() {
   es.addEventListener('events', (e) => { events.push(...JSON.parse(e.data)); events = events.slice(-1500); renderFeed(); });
   es.onerror = () => setConn('Reconnecting', 'lost');
 }
+function syncUrl() {
+  const q = new URLSearchParams({ run: runId });
+  if (focus) q.set('agent', focus);
+  history.replaceState(null, '', `?${q}`);
+}
+
+function setFocus(agent, { reveal = false } = {}) {
+  focus = !agent || agent === focus ? null : agent;
+  syncUrl();
+  renderFeed();
+  if (snap) { renderRail(); renderStory(); }
+  if (reveal) {
+    const el = $('#story');
+    if (el.getBoundingClientRect().top < 0 || el.getBoundingClientRect().top > innerHeight * 0.6) el.scrollIntoView({ block: 'start' });
+  }
+}
+
+function chips(withAll) {
+  const all = withAll ? `<button type="button" class="chip all" data-agent="" aria-pressed="${!focus}">All agents</button>` : '';
+  return all + FEED_AGENTS.map((a) => `<button type="button" class="chip" data-agent="${a}" aria-pressed="${focus === a}"><i></i>${esc(AGENTS[a].name)}</button>`).join('');
+}
 function setConn(text, cls) { const c = $('#conn'); c.className = `conn ${cls}`; $('.txt', c).textContent = text; }
 
 // ---------------------------------------------------------------- render
@@ -58,6 +82,7 @@ function render() {
   renderMeta();
   renderRail();
   renderGate();
+  renderStory();
   renderResults();
   renderLog();
 }
@@ -109,6 +134,10 @@ function renderRail() {
   const tiles = s.stages.map((st) => card(st));
   $('#rail').innerHTML = tiles[0] + cord + tiles.slice(1).join('');
 }
+$('#rail').addEventListener('click', (ev) => {
+  const t = ev.target.closest('.tile');
+  if (t && !ev.target.closest('a')) setFocus(t.dataset.agent, { reveal: true });
+});
 
 function card(st) {
   const a = AGENTS[st.agent];
@@ -121,9 +150,9 @@ function card(st) {
   const progress = st.stage === 'run' ? runProgress() : '';
   const elapsed = st.status === 'running' && st.started_at ? ` for ${ago(st.started_at)}` : '';
   const stateText = st.stage === 'design' && st.status === 'waiting' && snap.gate.status === 'blocked' ? 'Waiting for your answers' : STATUS_TEXT[st.status];
-  return `<article class="tile" data-agent="${st.agent}" data-status="${st.status}" aria-label="${esc(a.name)}: ${esc(STATUS_TEXT[st.status])}">
+  return `<article class="tile ${focus === st.agent ? 'picked' : ''}" data-agent="${st.agent}" data-status="${st.status}" aria-label="${esc(a.name)}: ${esc(STATUS_TEXT[st.status])}">
     <div class="lamp" aria-hidden="true"></div>
-    <div class="head"><span class="num" aria-hidden="true">${a.n}</span><h3>${esc(a.name)}</h3><div class="role">${esc(a.role)}</div></div>
+    <div class="head"><span class="num" aria-hidden="true">${a.n}</span><h3><button type="button" class="tile-pick" aria-pressed="${focus === st.agent}" title="Show everything about the ${esc(a.name)}">${esc(a.name)}</button></h3><div class="role">${esc(a.role)}</div></div>
     <div class="state">${ICONS[st.status] || ''}<span>${esc(stateText)}${elapsed}</span></div>
     <div class="attempts" title="Attempts used out of ${st.max_attempts} (1 + 2 retries)">${dots}<span>${st.attempts}/${st.max_attempts} attempts</span></div>
     ${st.mode && !['done', 'waiting'].includes(st.status) ? `<div class="mode">Mode: ${esc(st.mode)}</div>` : ''}
@@ -231,13 +260,12 @@ function describe(e) {
 }
 
 function renderFeed() {
-  const agents = ['orchestrator', 'requirements-analyst', 'test-designer', 'test-runner', 'test-analyst', 'human'];
-  $('#filters').innerHTML = agents.map((a) => `<button type="button" class="chip" data-agent="${a}" aria-pressed="${!hidden.has(a)}"><i></i>${esc(AGENTS[a].name)}</button>`).join('');
-  $('#filters').onclick = (ev) => { const b = ev.target.closest('.chip'); if (!b) return; const a = b.dataset.agent; hidden.has(a) ? hidden.delete(a) : hidden.add(a); renderFeed(); };
+  $('#filters').innerHTML = chips(true);
+  $('#filters').onclick = (ev) => { const b = ev.target.closest('.chip'); if (b) setFocus(b.dataset.agent, { reveal: true }); };
   const rows = [];
   for (let i = events.length - 1; i >= 0 && rows.length < 400; i--) {
     const e = events[i];
-    if (hidden.has(e.agent)) continue;
+    if (focus && e.agent !== focus) continue;
     const d = describe(e);
     if (!d) continue;
     const t = new Date(e.ts);
@@ -245,6 +273,194 @@ function renderFeed() {
   }
   $('#feed').innerHTML = rows.join('');
   $('#feed-empty').hidden = rows.length > 0;
+  $('#feed-empty').textContent = focus ? `No activity from the ${AGENTS[focus].name} in this run yet.` : 'No activity recorded for this run yet. Agent actions appear here as they happen.';
+}
+
+// ---------------------------------------------------------------- story
+// Every launch of every stage in time order, with the reason it ran, and the
+// loop-backs between stages that explain why an earlier agent ran again.
+const STAGE_NAME = { requirements: 'Requirements Analyst', design: 'Test Designer', run: 'Test Runner', analysis: 'Test Analyst' };
+const OUTPUT = { requirements: 'requirements', design: 'test plan', run: 'test results', analysis: 'analysis' };
+const MODE_TEXT = {
+  initial: 'First pass',
+  feedback: 'Sent back to fix its work',
+  'upstream-changed': 'Redone on new input',
+  'fix-validation': 'Fixing a rejected handoff',
+  'incorporate-gate-answers': 'Merging your answers',
+  'human-reset': 'Attempts reset by you',
+};
+const FIRST_PASS = {
+  requirements: 'Read the sources and explored the running site to write testable requirements, and listed the questions it could not answer on its own.',
+  design: 'Turned the requirements into a test plan: a risk level per requirement and test cases for each acceptance criterion.',
+  run: 'Wrote Playwright specs from the test plan, ran them, and re-ran the failures to tell steady failures from intermittent ones.',
+  analysis: 'Read the raw test reports, classified every failure (product bug, test bug, flaky test, environment, requirement gap) and decided who must fix each one.',
+};
+const CLASS_ONE = { test_bug: 'test bug', flaky_test: 'flaky test', requirement_gap: 'requirement gap', environment_problem: 'environment problem', product_bug: 'product bug' };
+const OWNS = {
+  'test-runner': 'The Test Runner wrote those specs, so it fixes them.',
+  'test-designer': 'The Test Designer wrote those test cases, so it fixes them.',
+  'requirements-analyst': 'The Requirements Analyst wrote those requirements, so it fixes them.',
+};
+const CLASS_WHY = {
+  test_bug: 'the test itself checks the wrong thing',
+  flaky_test: 'it passes and fails without any change to the site',
+  requirement_gap: 'the requirements miss or misstate something',
+  environment_problem: 'the test environment, not the site, caused the failure',
+  product_bug: 'the site does not do what the requirements say',
+};
+const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+const hhmm = (iso) => new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+function span(a, b) {
+  if (!a || !b) return '';
+  const s = Math.max(0, Math.round((new Date(b) - new Date(a)) / 1000));
+  return s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, '0')}s`;
+}
+const names = (list) => list.length < 2 ? list.join('') : `${list.slice(0, -1).join(', ')} and ${list.at(-1)}`;
+
+function whyText(st, r) {
+  const up = [...new Map(r.upstream.map((u) => [u.stage, u])).values()];
+  const upText = up.map((u) => `${STAGE_NAME[u.stage]} (attempt ${u.attempt})`);
+  switch (r.mode) {
+    case 'initial': return FIRST_PASS[st.stage];
+    case 'feedback': {
+      const n = r.findings?.length || 0;
+      const also = up.length ? ` It also picked up the new ${names(up.map((u) => OUTPUT[u.stage]))} from ${names(upText)}.` : '';
+      return `The Test Analyst traced ${plural(n, 'failure')} back to this agent's own work, not to the site, and sent ${n === 1 ? 'it' : 'them'} back in loop-back round ${r.round ?? '?'}. It ran again to fix ${n === 1 ? 'it' : 'them'}.${also}`;
+    }
+    case 'upstream-changed':
+      return `${up.length ? names(upText) : 'An earlier stage'} re-ran and rewrote the ${names((up.length ? up : [{ stage: 'run' }]).map((u) => OUTPUT[u.stage]))}. The ${OUTPUT[st.stage]} built from the old version was out of date, so it ran again on the new input.`;
+    case 'fix-validation': return 'Its previous handoff file failed the pipeline validator, so the next stage could not trust it. It ran again to repair the file.';
+    case 'incorporate-gate-answers': {
+      const n = snap.gate.answered.length;
+      return `You answered ${plural(n, 'blocking question')} at the gate. It ran again to write your answers into the requirements, because test design may only start from requirements with no open blocking questions. This pass does not use up a retry.`;
+    }
+    case 'human-reset': return `You reset its attempt counter${r.previous_attempts != null ? ` after ${plural(r.previous_attempts, 'attempt')}` : ''}${r.reason ? `: ${r.reason}` : ''}.`;
+    default: return '';
+  }
+}
+
+function attemptItem(st, r, max) {
+  const a = AGENTS[st.agent];
+  if (r.mode === 'human-reset') {
+    return `<li class="ev reset" data-agent="${st.agent}"><div class="when"><time>${hhmm(r.at)}</time></div><div class="body">
+      <div class="ttl"><i></i><b>${esc(a.name)}</b><span class="mode">${MODE_TEXT[r.mode]}</span></div><p class="why">${esc(whyText(st, r))}</p></div></li>`;
+  }
+  const facts = [r.tools ? plural(r.tools, 'tool call') : '', r.failed_tools ? `${r.failed_tools} failed` : '', r.blocked ? `${r.blocked} blocked by a guard` : ''].filter(Boolean).join(' · ');
+  const live = !r.ended_at && st.status === 'running' && r === st.runs.at(-1);
+  const asks = (r.findings || []).map((f) => `<li><code>${esc(f.id)}</code> <span class="cls" style="--c:${CLASS_COLORS[f.classification] || 'var(--face-3)'}"><i></i>${esc(CLASS_TEXT[f.classification] || f.classification)}</span> ${esc(f.title)}
+      <dl><dt>Asked to</dt><dd>${esc(f.action || '')}</dd>${f.change ? `<dt>Changed</dt><dd>${esc(f.change)}</dd>` : ''}</dl></li>`).join('');
+  const resCls = r.outcome === 'valid' ? 'ok' : r.outcome ? 'bad' : '';
+  const result = r.summary || r.outcome
+    ? `<p class="res"><span class="lbl">Result</span>${r.outcome ? `<span class="outcome ${resCls}">${r.outcome === 'valid' ? 'Handoff valid' : esc(r.outcome)}</span>` : ''}${esc(r.summary || '')}</p>`
+    : live ? '<p class="res"><span class="lbl">Result</span>Still working</p>' : '';
+  return `<li class="ev m-${esc(r.mode)}" data-agent="${st.agent}">
+    <div class="when"><time datetime="${esc(r.at)}">${hhmm(r.at)}</time>${r.ended_at ? `<span>${span(r.started_at || r.at, r.ended_at)}</span>` : live ? '<span>working</span>' : ''}</div>
+    <div class="body">
+      <div class="ttl"><i></i><b>${esc(a.name)}</b><span class="att">${r.mode === 'incorporate-gate-answers' ? 'merge pass' : `attempt ${r.attempt} of ${max}`}</span><span class="mode">${MODE_TEXT[r.mode] || esc(r.mode)}</span></div>
+      <p class="why"><span class="lbl">Why</span>${esc(whyText(st, r))}</p>
+      ${asks ? `<ul class="asks">${asks}</ul>` : ''}
+      ${result}
+      ${facts ? `<div class="facts">${facts}</div>` : ''}
+    </div></li>`;
+}
+
+function loopItem(r, at, analystAttempt) {
+  const by = {};
+  for (const f of r.findings) (by[f.route_to] ||= []).push(f);
+  const groups = Object.entries(by).map(([agent, fs]) => {
+    const counts = {};
+    for (const f of fs) counts[f.classification] = (counts[f.classification] || 0) + 1;
+    const kinds = Object.entries(counts).map(([k, n]) => `${plural(n, CLASS_ONE[k] || k)} (${CLASS_WHY[k] || ''})`);
+    return `<li data-agent="${esc(agent)}"><span class="to"><i></i>To the <b>${esc(AGENTS[agent]?.name || agent)}</b>: ${fs.map((f) => esc(f.id)).join(', ')}.</span>
+      <span class="because">${esc(names(kinds))}. ${esc(OWNS[agent] || '')}</span></li>`;
+  }).join('');
+  const pending = r.targets.filter((t) => !r.consumed?.[t]);
+  const why = r.round === 1
+    ? `The Test Analyst${analystAttempt ? ` (attempt ${analystAttempt})` : ''} found failures caused by the pipeline's own work, not by the site. The orchestrator does not report these as bugs. It sends each one back to the agent that made it, and every later stage runs again on the fixed output. Product bugs are never sent back; they go to you as bug reports.`
+    : `The Test Analyst${analystAttempt ? ` (attempt ${analystAttempt})` : ''} still found failures caused by the pipeline's own work, so they go back again, under the same rule as round 1.`;
+  return `<li class="ev loop" data-agent="test-analyst">
+    <div class="when">${at ? `<time>${hhmm(at)}</time>` : ''}</div>
+    <div class="body">
+      <div class="ttl"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 5v5a3 3 0 0 1-3 3H5m3-4l-4 4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg><b>Loop back, round ${r.round}</b></div>
+      <p class="why">${why}</p>
+      <ul class="routes">${groups}</ul>
+      ${pending.length ? `<p class="res">Waiting to re-run: ${pending.map((t) => esc(STAGE_NAME[t])).join(', ')}</p>` : ''}
+    </div></li>`;
+}
+
+function storyItems() {
+  const s = snap;
+  const items = [];
+  const max = s.stages[0].max_attempts;
+  for (const st of s.stages) for (const r of st.runs || []) items.push({ at: r.at, agents: [st.agent], html: attemptItem(st, r, max) });
+  // the gate sits just before the merge pass that wrote the answers in
+  const merge = s.stages[0].runs?.find((r) => r.mode === 'incorporate-gate-answers');
+  if (s.gate.answered.length) {
+    const at = merge ? new Date(new Date(merge.at) - 1).toISOString() : null;
+    items.push({ at: at || s.stages[0].runs?.[0]?.at || s.created_at, agents: ['human', 'requirements-analyst'], html: `<li class="ev gate" data-agent="human"><div class="when">${merge ? `<time>${hhmm(merge.at)}</time>` : ''}</div><div class="body">
+      <div class="ttl"><i></i><b>You, at the gate</b><span class="mode">${plural(s.gate.answered.length, 'answer')}</span></div>
+      <p class="why">The Requirements Analyst could not settle ${plural(s.gate.answered.length, 'question')} from the sources, and guessing would have made the tests assert things nobody decided. The pipeline stopped until you answered: ${s.gate.answered.map((a) => esc(a.issue_id)).join(', ')}.</p></div></li>` });
+  }
+  // a loop-back sits just before the first stage that consumed it
+  const analysis = s.stages.find((x) => x.stage === 'analysis').runs || [];
+  for (const r of s.feedback_rounds) {
+    const consumers = s.stages.flatMap((st) => (st.runs || []).filter((x) => x.round === r.round));
+    const first = consumers.map((x) => x.at).sort()[0];
+    const before = first ? analysis.filter((x) => x.at < first).at(-1) : analysis.at(-1);
+    const at = first ? new Date(new Date(first) - 1).toISOString() : (before?.ended_at || before?.at || s.updated_at);
+    const agents = ['test-analyst', 'orchestrator', ...r.findings.map((f) => f.route_to)];
+    items.push({ at, agents, html: loopItem(r, before?.ended_at, before?.attempt) });
+  }
+  items.sort((a, b) => String(a.at).localeCompare(String(b.at)));
+  // findings that were never fixed because their agent ran out of attempts
+  const capped = s.findings.filter((f) => {
+    const st = s.stages.find((x) => x.agent === f.route_to);
+    return st && st.stage !== 'analysis' && st.attempts >= st.max_attempts;
+  });
+  if (capped.length && (s.status !== 'in_progress' || s.next.action === 'done')) {
+    const who = [...new Set(capped.map((f) => AGENTS[f.route_to].name))];
+    items.push({ at: s.updated_at, agents: ['orchestrator', ...capped.map((f) => f.route_to)], html: `<li class="ev stop" data-agent="orchestrator"><div class="when"><time>${hhmm(s.updated_at)}</time></div><div class="body">
+      <div class="ttl"><i></i><b>Loop stopped</b><span class="mode">retry cap</span></div>
+      <p class="why">${capped.map((f) => esc(f.id)).join(', ')} still point at the pipeline's own work, but the ${esc(names(who))} ${who.length === 1 ? 'has' : 'have'} used all ${max} attempts. The pipeline stops looping here so a bad test cannot loop forever; these are left for you in the results.</p></div></li>` });
+  }
+  return items;
+}
+
+function agentCard() {
+  if (!focus) return '';
+  const a = AGENTS[focus];
+  const st = snap.stages.find((x) => x.agent === focus);
+  let body = '';
+  if (st) {
+    const act = st.activity;
+    body = `<div class="ac-state" data-status="${st.status}">${ICONS[st.status] || ''}<span>${esc(STATUS_TEXT[st.status])}</span><span class="dim">${st.attempts} of ${st.max_attempts} attempts used</span>${st.runs?.length ? `<span class="dim">${plural(st.runs.filter((r) => r.mode !== 'human-reset').length, 'launch', 'launches')}</span>` : ''}</div>
+      ${act && ['running', 'retrying', 'feedback'].includes(st.status) ? `<div class="now"><span class="tool">${esc(act.tool || '')}</span> <span>${ago(act.ts)} ago</span><code>${esc(act.reason || act.detail || '')}</code></div>` : ''}
+      ${st.validation_errors.length ? `<ul class="errs">${st.validation_errors.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>` : ''}
+      ${st.metrics.length ? `<dl class="ac-metrics">${st.metrics.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}`;
+  } else if (focus === 'orchestrator') {
+    const n = snap.next;
+    body = `<p class="ac-text">Runs no tests itself. It launches each agent, checks every handoff file with the validator, stops at the gate for your answers, and routes the Test Analyst's findings back to the agent that caused them. Each stage gets ${snap.stages[0].max_attempts} attempts.</p>
+      <p class="ac-text"><b>${snap.status === 'in_progress' ? 'Next step' : 'Final state'}:</b> ${esc(n.reason || n.action)}</p>
+      ${snap.log.length ? `<ol class="loglist">${snap.log.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}`;
+  } else if (focus === 'human') {
+    const typed = events.filter((e) => e.event === 'UserPromptSubmit').length;
+    body = `<p class="ac-text">You are the gate between requirements and test design, and the owner of every product bug. ${plural(snap.gate.answered.length, 'answer')} at the gate, ${plural(typed, 'message')} typed during this run.</p>
+      ${snap.gate.answered.length ? `<ol class="answers">${snap.gate.answered.map((x) => `<li><code>${esc(x.issue_id)}</code> ${esc(x.question)}<div class="def">You answered: ${esc(x.answer)}</div></li>`).join('')}</ol>` : ''}`;
+  }
+  return `<div class="agent-card" data-agent="${focus}">
+    <div class="ac-head"><i></i><h3>${esc(a.name)}</h3>${a.role ? `<span class="role">${esc(a.role)}</span>` : ''}<button type="button" class="btn ghost" id="ac-close">Show all agents</button></div>
+    ${body}</div>`;
+}
+
+function renderStory() {
+  $('#story-filters').innerHTML = chips(true);
+  $('#story-filters').onclick = (ev) => { const b = ev.target.closest('.chip'); if (b) setFocus(b.dataset.agent); };
+  $('#story-h').textContent = focus ? `${AGENTS[focus].name}: what it did and why` : 'Run story';
+  $('#agent-card').innerHTML = agentCard();
+  const close = $('#ac-close');
+  if (close) close.onclick = () => setFocus(null);
+  const items = storyItems().filter((x) => !focus || focus === 'orchestrator' || x.agents.includes(focus));
+  $('#storylist').innerHTML = items.length ? items.map((x) => x.html).join('') : '<li class="empty">Nothing has run yet.</li>';
 }
 
 // refresh relative times

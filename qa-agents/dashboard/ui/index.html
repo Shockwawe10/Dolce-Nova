@@ -30,11 +30,20 @@
 
     <section id="gate-panel" class="gate-panel" hidden></section>
 
+    <section class="panel story" id="story" aria-labelledby="story-h">
+      <div class="panel-head">
+        <h2 id="story-h">Run story</h2>
+        <div class="filters" id="story-filters" role="group" aria-label="Show one agent"></div>
+      </div>
+      <div id="agent-card"></div>
+      <ol class="storylist" id="storylist"></ol>
+    </section>
+
     <div class="cols">
       <section class="panel activity" aria-labelledby="act-h">
         <div class="panel-head">
           <h2 id="act-h">Activity</h2>
-          <div class="filters" id="filters" role="group" aria-label="Show activity from"></div>
+          <div class="filters" id="filters" role="group" aria-label="Show one agent"></div>
         </div>
         <ol class="feed" id="feed"></ol>
         <p class="empty" id="feed-empty" hidden>No activity recorded for this run yet. Agent actions appear here as they happen.</p>

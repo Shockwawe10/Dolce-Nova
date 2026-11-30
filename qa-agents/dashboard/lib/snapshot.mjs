@@ -30,7 +30,7 @@ export function readEvents(runDir, since = 0) {
 
 const cache = new Map();
 /** Fingerprint of the files the snapshot is built from: their sizes and mtimes. */
-const WATCHED = ['state', 'requirements', 'gateDecision', 'humanInputs', 'plan', 'results', 'analysis', 'summary', 'events', 'log'];
+const WATCHED = ['state', 'requirements', 'gateDecision', 'humanInputs', 'plan', 'results', 'analysis', 'summary', 'events', 'log', 'runnerNotes'];
 function fingerprint(runDir) {
   const files = WATCHED.map((k) => rp(runDir, k));
   const stage3 = rp(runDir, 'runDir');
@@ -76,6 +76,18 @@ function compute(runDir) {
   }
   const nextIdx = next.stage ? STAGES.indexOf(next.stage) : next.action === 'gate_blocked' ? 1 : next.action === 'done' ? 4 : -1;
 
+  const log = existsSync(rp(runDir, 'log'))
+    ? readFileSync(rp(runDir, 'log'), 'utf8').split('\n').filter((l) => l.startsWith('- ')).map((l) => l.slice(2))
+    : [];
+  const rounds = (state?.feedback_rounds || []).map((r) => {
+    const file = readJsonIfExists(path.join(runDir, 'pipeline', 'feedback', `round-${r.round}.json`));
+    return {
+      round: r.round, targets: r.targets, consumed: r.consumed,
+      findings: (file?.findings || []).map((f) => ({ id: f.id, classification: f.classification, title: f.title, route_to: f.route_to, action: f.action, case_ids: f.case_ids || [] })),
+    };
+  });
+  const attemptsByStage = buildAttempts({ state, events, log, rounds, runDir, read });
+
   const stages = STAGES.map((s, i) => {
     const agent = STAGE_AGENT[s];
     const st = state?.stages?.[s] || { attempts: 0, history: [] };
@@ -95,6 +107,7 @@ function compute(runDir) {
       started_at: open.get(agent)?.ts || null,
       activity: lastActivity[agent] || null,
       metrics: metrics(s, { req, plan, results, analysis }),
+      runs: attemptsByStage[s],
     };
   });
 
@@ -119,17 +132,76 @@ function compute(runDir) {
   const findings = analysis ? analysis.findings.map((f) => ({ id: f.id, classification: f.classification, title: f.title, route_to: f.route_to, severity: f.bug_report?.severity || null, cases: f.case_ids.length, report: f.bug_report?.path || null })) : [];
   const trace = analysis ? analysis.traceability.map((r) => ({ requirement_id: r.requirement_id, ac_id: r.ac_id, verdict: r.verdict })) : [];
 
-  const log = existsSync(rp(runDir, 'log'))
-    ? readFileSync(rp(runDir, 'log'), 'utf8').split('\n').filter((l) => l.startsWith('- ')).map((l) => l.slice(2))
-    : [];
-
   return {
     run_id: path.basename(runDir), target: state?.target, base_url: (() => { try { return qaConfig().targets?.[state?.target]?.baseURL || null; } catch { return null; } })(), status: state?.status, created_at: state?.created_at, updated_at: state?.updated_at,
     next, stages, gate, progress, findings, traceability: trace,
     summary: analysis?.summary || null, verdict: analysis?.verdict || null,
-    feedback_rounds: (state?.feedback_rounds || []).map((r) => ({ round: r.round, targets: r.targets, consumed: r.consumed })),
+    feedback_rounds: rounds,
     log, event_count: events.length, generated_at: new Date().toISOString(),
   };
+}
+
+/**
+ * One record per launch of each stage: why it ran, what it was asked to fix,
+ * what it says it changed, how long it took and the orchestrator's one-line result.
+ * History entries, SubagentStart events and the agent's log lines are paired by order.
+ */
+function buildAttempts({ state, events, log, rounds, read }) {
+  const out = {};
+  const logBy = {};
+  for (const line of log) {
+    const p = line.split(' | ');
+    if (p.length < 5 || !/^attempt /.test(p[2] || '')) continue;
+    (logBy[p[1]] ||= []).push({ outcome: p[4], summary: p.slice(5).join(' | ') || null });
+  }
+  const notes = { design: read(RUN_LAYOUT.plan)?.feedback_addressed, run: read(RUN_LAYOUT.runnerNotes)?.feedback_addressed };
+
+  // every launch across stages, to say which upstream stage re-ran in between
+  const launches = [];
+  for (const s of STAGES) for (const h of state?.stages?.[s]?.history || []) if (h.mode !== 'human-reset') launches.push({ stage: s, at: h.at, attempt: h.attempt });
+
+  for (const [i, s] of STAGES.entries()) {
+    const agent = STAGE_AGENT[s];
+    const hist = state?.stages?.[s]?.history || [];
+    const starts = events.filter((e) => e.event === 'SubagentStart' && e.agent === agent);
+    const stops = events.filter((e) => e.event === 'SubagentStop' && e.agent === agent);
+    const fbRounds = rounds.filter((r) => r.targets.includes(s) && r.consumed?.[s]);
+    let launchN = 0, fbN = 0;
+    const list = [];
+    for (const h of hist) {
+      if (h.mode === 'human-reset') { list.push({ mode: h.mode, at: h.at, reason: h.reason || '', previous_attempts: h.previous_attempts }); continue; }
+      const start = starts[launchN];
+      const nextStart = starts[launchN + 1];
+      const stop = start ? stops.find((e) => e.ts >= start.ts && (!nextStart || e.ts <= nextStart.ts)) : null;
+      const within = start ? events.filter((e) => e.agent === agent && e.ts >= start.ts && (!stop || e.ts <= stop.ts)) : [];
+      const logLine = (logBy[agent] || [])[launchN] || null;
+      const prev = list.filter((x) => x.mode !== 'human-reset').at(-1);
+      const upstream = prev ? launches.filter((l) => STAGES.indexOf(l.stage) < i && l.at > prev.at && l.at < h.at) : [];
+      const rec = {
+        mode: h.mode, attempt: h.attempt, at: h.at,
+        started_at: start?.ts || null, ended_at: stop?.ts || null,
+        tools: within.filter((e) => e.event === 'PreToolUse').length,
+        failed_tools: within.filter((e) => e.event === 'PostToolUseFailure' || (e.event === 'PostToolUse' && e.ok === false)).length,
+        blocked: within.filter((e) => e.event === 'Blocked').length,
+        outcome: logLine?.outcome || null, summary: logLine?.summary || null,
+        upstream: upstream.map((l) => ({ stage: l.stage, agent: STAGE_AGENT[l.stage], attempt: l.attempt })),
+      };
+      if (h.mode === 'feedback') {
+        const r = fbRounds[fbN++];
+        if (r) {
+          rec.round = r.round;
+          const isLatest = !hist.slice(hist.indexOf(h) + 1).some((x) => x.mode === 'feedback');
+          rec.findings = r.findings.filter((f) => f.route_to === agent).map((f) => ({
+            ...f, change: isLatest ? (notes[s] || []).find((n) => n.finding_id === f.id)?.change || null : null,
+          }));
+        }
+      }
+      list.push(rec);
+      launchN++;
+    }
+    out[s] = list;
+  }
+  return out;
 }
 
 // Files can be half-written while an agent works, so a stage's figures are best effort.
